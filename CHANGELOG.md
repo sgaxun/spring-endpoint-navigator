@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+- 新增 GitHub Actions CI，覆盖 Node 18 / 20 的编译与测试，并在 Node 20 验证 VSIX 打包
+- 抽离 Spring mapping 解析逻辑并增加端点解析回归测试
+- 增加通配符端点匹配测试，覆盖跨路径段、大小写不敏感和正则转义场景
+- 新增贡献指南、安全策略、行为准则、issue templates 和 PR template
+- 新增 GitHub Release workflow，用于 tag 发布时构建并上传 VSIX artifact
+- 优化 README / README.zh-CN，补充 Open VSX 安装方式、路线图和维护说明
+- 优化 `.vscodeignore` 与文件搜索默认排除规则，避免打包或索引生成产物
+- 压缩扩展图标并清理误放在 `src/main/java` 下的示例文件，降低 VSIX 体积
+- 更新发布指南，明确 GitHub Release、VSIX 验证和 Open VSX 发布检查清单
+
 ## 1.2.5
 - 更新项目图标
 
