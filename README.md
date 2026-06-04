@@ -111,6 +111,7 @@ You can configure the extension through VS Code settings:
 - `springEndpointNavigator.cacheTimeout`: Cache timeout in milliseconds (default: 300000 = 5 minutes)
 - `springEndpointNavigator.includeFiles`: Glob patterns to include in Spring controller search (default: `["**/*.java"]`)
 - `springEndpointNavigator.excludeFiles`: Glob patterns to exclude from search (default: `["**/node_modules/**", "**/target/**", "**/build/**"]`)
+- `springEndpointNavigator.fileSearch.excludePatterns`: Glob patterns to exclude from file search, including common build outputs, editor folders, generated `out/` files, and `*.vsix` packages
 
 ## Example
 
