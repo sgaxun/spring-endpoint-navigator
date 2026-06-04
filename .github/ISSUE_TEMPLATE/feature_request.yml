@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a focused improvement for endpoint or file navigation.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What workflow would this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the desired behavior and any alternatives considered.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Example controller or query
+      description: Include sample annotations, paths, or search queries when relevant.
