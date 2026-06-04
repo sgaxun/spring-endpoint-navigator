@@ -1,8 +1,17 @@
 # Spring Endpoint Navigator
 
+[![CI](https://github.com/sgaxun/spring-endpoint-navigator/actions/workflows/ci.yml/badge.svg)](https://github.com/sgaxun/spring-endpoint-navigator/actions/workflows/ci.yml)
+[![Open VSX Version](https://img.shields.io/open-vsx/v/sgaxun/spring-endpoint-navigator)](https://open-vsx.org/extension/sgaxun/spring-endpoint-navigator)
+[![Open VSX Downloads](https://img.shields.io/open-vsx/dt/sgaxun/spring-endpoint-navigator)](https://open-vsx.org/extension/sgaxun/spring-endpoint-navigator)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
 **English** | [简体中文](./README.zh-CN.md)
 
 A powerful VS Code extension that provides comprehensive search and navigation for Spring Boot endpoints and files.
+
+## Why This Exists
+
+Spring Boot services often grow into many controllers, request mappings, and helper files. Spring Endpoint Navigator keeps the common maintenance loop fast: search by endpoint path, method name, controller name, or file name, then jump directly to the relevant source.
 
 ## Features
 
@@ -134,8 +143,14 @@ The extension will index these endpoints:
 
 ## Installation
 
-1. Download the extension package
-2. Open VS Code
+### Open VSX
+
+Install from [Open VSX](https://open-vsx.org/extension/sgaxun/spring-endpoint-navigator) in compatible editors such as VSCodium, Cursor, and other Open VSX based distributions.
+
+### VSIX
+
+1. Download the extension package from a GitHub Release or Open VSX
+2. Open VS Code or a compatible editor
 3. Go to Extensions (Ctrl+Shift+X)
 4. Click the "..." menu and select "Install from VSIX..."
 5. Choose the downloaded extension file
@@ -147,6 +162,7 @@ To build the extension:
 ```bash
 npm install
 npm run compile
+npm test
 ```
 
 To run in development mode:
@@ -156,6 +172,18 @@ npm run watch
 ```
 
 Then press F5 in VS Code to launch a new Extension Development Host window.
+
+## Roadmap
+
+- Expand parser coverage for more Spring annotation forms
+- Add regression tests for wildcard and fuzzy endpoint search
+- Improve cache invalidation for multi-module Spring projects
+- Publish VSIX artifacts through a repeatable release workflow
+- Track Kotlin Spring controller support
+
+## Maintenance
+
+Issues and pull requests are welcome when they include a focused use case, a minimal controller example, and verification steps. See the [contributing guide](https://github.com/sgaxun/spring-endpoint-navigator/blob/main/CONTRIBUTING.md) and [security policy](https://github.com/sgaxun/spring-endpoint-navigator/blob/main/SECURITY.md) for project maintenance and reporting guidance.
 
 ## Requirements
 

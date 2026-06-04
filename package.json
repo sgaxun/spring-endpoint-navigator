@@ -32,7 +32,11 @@
     "controller",
     "endpoint",
     "navigation",
-    "java"
+    "java",
+    "rest",
+    "vscode-extension",
+    "open-vsx",
+    "developer-tools"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -116,6 +120,7 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
+    "test": "npm run compile && node out/test/mappingParser.test.js",
     "watch": "tsc -watch -p ./",
     "package": "vsce package",
     "publish": "vsce publish",

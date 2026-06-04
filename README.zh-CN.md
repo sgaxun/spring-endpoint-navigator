@@ -1,8 +1,17 @@
 # Spring 端点导航器 (Spring Endpoint Navigator)
 
+[![CI](https://github.com/sgaxun/spring-endpoint-navigator/actions/workflows/ci.yml/badge.svg)](https://github.com/sgaxun/spring-endpoint-navigator/actions/workflows/ci.yml)
+[![Open VSX Version](https://img.shields.io/open-vsx/v/sgaxun/spring-endpoint-navigator)](https://open-vsx.org/extension/sgaxun/spring-endpoint-navigator)
+[![Open VSX Downloads](https://img.shields.io/open-vsx/dt/sgaxun/spring-endpoint-navigator)](https://open-vsx.org/extension/sgaxun/spring-endpoint-navigator)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
 [English](./README.md) | **简体中文**
 
 一个强大的 VS Code 扩展，为 Spring Boot 端点和文件提供全面的搜索和导航功能。
+
+## 为什么需要它
+
+Spring Boot 服务通常会逐渐积累大量 Controller、RequestMapping 和相关文件。Spring Endpoint Navigator 让日常维护路径更短：按端点路径、方法名、Controller 名或文件名搜索，然后直接跳转到对应源码。
 
 ## 功能特性
 
@@ -163,8 +172,14 @@ public List<User> getUserList() { ... }
 
 ## 安装
 
-1. 下载扩展包
-2. 打开 VS Code
+### Open VSX
+
+可从 [Open VSX](https://open-vsx.org/extension/sgaxun/spring-endpoint-navigator) 安装，适用于 VSCodium、Cursor 以及其他使用 Open VSX 的兼容编辑器。
+
+### VSIX
+
+1. 从 GitHub Release 或 Open VSX 下载扩展包
+2. 打开 VS Code 或兼容编辑器
 3. 转到扩展（Ctrl+Shift+X）
 4. 点击 "..." 菜单并选择 "从 VSIX 安装..."
 5. 选择下载的扩展文件
@@ -176,6 +191,7 @@ public List<User> getUserList() { ... }
 ```bash
 npm install
 npm run compile
+npm test
 ```
 
 以开发模式运行：
@@ -185,6 +201,18 @@ npm run watch
 ```
 
 然后在 VS Code 中按 F5 启动新的扩展开发主机窗口。
+
+## 路线图
+
+- 扩展更多 Spring 注解形式的解析覆盖
+- 为通配符和模糊端点搜索增加回归测试
+- 改进多模块 Spring 项目的缓存失效逻辑
+- 通过可重复的 release workflow 发布 VSIX artifact
+- 跟踪 Kotlin Spring Controller 支持
+
+## 维护说明
+
+欢迎提交 issue 和 pull request。请尽量包含明确使用场景、最小 Controller 示例和验证步骤。项目维护与安全报告说明见 [贡献指南](https://github.com/sgaxun/spring-endpoint-navigator/blob/main/CONTRIBUTING.md) 和 [安全策略](https://github.com/sgaxun/spring-endpoint-navigator/blob/main/SECURITY.md)。
 
 ## 测试项目
 
