@@ -123,7 +123,7 @@
     "vscode:prepublish": "npm run compile",
     "clean": "node -e \"require('fs').rmSync('out', { recursive: true, force: true })\"",
     "compile": "npm run clean && tsc -p ./",
-    "test": "npm run compile && node out/test/mappingParser.test.js",
+    "test": "npm run compile && node out/test/mappingParser.test.js && node out/test/endpointMatcher.test.js",
     "watch": "tsc -watch -p ./",
     "package": "vsce package",
     "publish": "vsce publish",
