@@ -1,95 +1,77 @@
 # 发布指南
 
-## 发布到 Open VSX Registry
+本文档记录 Spring Endpoint Navigator 的发布检查清单。发布动作应对应真实代码、文档或维护流程改动，不要发布空版本。
 
-### 前提条件
-- 已安装 Node.js 和 npm
-- 已全局安装 `vsce` 工具：`npm install -g vsce`
-- 已准备好 GitHub 仓库
+## 发布前检查
 
-### 发布步骤
+1. 确认 `package.json` 中的 `version` 是将要发布的版本。
+2. 更新 `CHANGELOG.md`，记录用户可见改动和维护改动。
+3. 安装依赖并运行验证：
 
-#### 1. 编译项目
 ```bash
-npm run compile
+npm install
+npm test
+npx --yes @vscode/vsce package --no-dependencies
 ```
 
-#### 2. 检查 package.json 配置
-确保以下字段已正确配置：
-- `name`: 扩展名称
-- `displayName`: 显示名称
-- `version`: 版本号（当前为 1.2.4）
-- `publisher`: 发布者（已设置为 "sgaxun"）
-- `repository`: Git 仓库 URL
-- `description`: 扩展描述
+4. 检查 VSIX 包内容，确认没有包含源码样例、构建产物、申请文档或本地临时文件：
 
-#### 3. 生成 VSIX 包
 ```bash
-npm run package
+npx --yes @vscode/vsce ls --tree
 ```
-这会在项目根目录生成 `.vsix` 文件。
 
-#### 4. 发布到 Open VSX Registry
+## GitHub Release
+
+推荐先创建 GitHub Release，并上传 VSIX artifact，作为公开可验证的发布记录。
+
+### 自动路径
+
+当 release workflow 可用时：
+
+```bash
+git tag v1.3.0
+git push origin v1.3.0
+```
+
+GitHub Actions 会运行测试、构建 VSIX，并把 artifact 上传到对应 GitHub Release。
+
+### 手动路径
+
+如果 release workflow 暂时不可用，可以手动打包并上传：
+
+```bash
+npm test
+npx --yes @vscode/vsce package --no-dependencies
+gh release create v1.3.0 ./*.vsix --generate-notes
+```
+
+## Open VSX 发布
+
+Open VSX 发布涉及 registry token，应只使用本地已配置凭据或 GitHub Secrets。不要把 token 写入仓库。
+
 ```bash
 npm run publish:open-vsx
 ```
 
-或者使用：
-```bash
-vsce publish --baseContentUrl https://open-vsx.org/api/extend --baseImagesUrl https://open-vsx.org/api/extend
-```
+发布后确认：
+
+- Open VSX 页面显示新版本
+- README、CHANGELOG、license 和 icon 正常显示
+- 下载链接可用
 
 ## 版本管理
 
-### 版本号规则
-- 遵循语义化版本控制（Semantic Versioning）
-- 格式：`MAJOR.MINOR.PATCH`
-- 例如：`1.1.0`
-
-### 版本更新步骤
-1. 更新 `package.json` 中的 `version` 字段
-2. 更新 `CHANGELOG.md` 记录变更
-3. 编译项目：`npm run compile`
-4. 生成包：`npm run package`
-5. 发布：`npm run publish:open-vsx`
-
-## 发布后管理
-
-### 更新扩展
-- 修改代码后更新版本号
-- 重新编译和发布
-
-### 查看扩展
-- Open VSX Registry: https://open-vsx.org
-- 搜索 "Spring Endpoint Navigator" 或直接访问发布者页面
-
-### 用户反馈
-- 用户报告问题：GitHub Issues
-- 功能请求：GitHub Issues
-
-## 注意事项
-
-1. **发布者账户**：确保使用正确的发布者账户 (`sgaxun`)
-2. **版本控制**：每次发布都需要更新版本号
-3. **测试**：发布前在本地充分测试
-4. **依赖管理**：确保所有依赖都已正确配置
-5. **许可证**：确保许可证信息正确（当前为 MIT）
+- 遵循语义化版本控制：`MAJOR.MINOR.PATCH`
+- parser/search 行为增强通常使用 minor 或 patch，视兼容性决定
+- 文档、CI、打包流程改进通常使用 patch
+- 每次发布都需要同步 `package.json`、`CHANGELOG.md` 和 GitHub Release notes
 
 ## 故障排除
 
-### 常见问题
-1. **认证错误**：确保已登录正确的发布者账户
-2. **版本冲突**：确保版本号没有重复使用
-3. **权限问题**：检查仓库和发布权限
-
-### 调试命令
-```bash
-# 详细输出
-vsce publish --baseContentUrl https://open-vsx.org/api/extend --baseImagesUrl https://open-vsx.org/api/extend --logLevel debug
-
-# 检查包内容
-vsce ls
-```
+- 认证错误：确认 GitHub CLI / Open VSX token 权限和账号正确
+- 版本冲突：确认 tag、GitHub Release 和 Open VSX 版本未重复
+- 包内容异常：检查 `.vscodeignore`，再运行 `npx --yes @vscode/vsce ls --tree`
+- CI 失败：优先修复 `npm test` 和 package validation，再发布
 
 ## 相关链接
 
