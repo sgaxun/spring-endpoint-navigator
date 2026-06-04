@@ -111,6 +111,7 @@ Spring Boot 服务通常会逐渐积累大量 Controller、RequestMapping 和相
 - `springEndpointNavigator.cacheTimeout`：缓存超时时间（毫秒）（默认：300000 = 5 分钟）
 - `springEndpointNavigator.includeFiles`：包含在 Spring 控制器搜索中的文件模式（默认：`["**/*.java"]`）
 - `springEndpointNavigator.excludeFiles`：从搜索中排除的文件模式（默认：`["**/node_modules/**", "**/target/**", "**/build/**"]`）
+- `springEndpointNavigator.fileSearch.excludePatterns`：从文件搜索中排除的文件模式，包括常见构建产物、编辑器目录、生成的 `out/` 文件和 `*.vsix` 包
 
 ## 示例
 

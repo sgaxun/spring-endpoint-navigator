@@ -198,6 +198,8 @@ export class FileIndex {
             '**/build/**',
             '**/.git/**',
             '**/dist/**',
+            '**/out/**',
+            '**/*.vsix',
             '**/.vscode/**',
             '**/.idea/**'
         ]);
