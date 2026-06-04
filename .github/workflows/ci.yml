@@ -39,4 +39,5 @@ jobs:
         run: npm test
 
       - name: Package VSIX
+        if: matrix.node-version == 20
         run: npx --yes @vscode/vsce package --no-dependencies
