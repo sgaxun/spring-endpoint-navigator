@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as fuzzysort from 'fuzzysort';
 import { SpringControllerParser, SpringEndpoint } from './springControllerParser';
 import { EndpointCache } from './endpointCache';
+import { matchesWildcardPath } from './endpointMatcher';
 
 interface EndpointQuickPickItem extends vscode.QuickPickItem {
     endpoint: SpringEndpoint;
@@ -191,35 +192,11 @@ export class EndpointSearchProvider {
     }
 
     private wildcardSearchEndpoints(searchPattern: string): EndpointQuickPickItem[] {
-        // Convert wildcard pattern to regex
-        let regexPattern = searchPattern
-            // Escape regex special characters except *
-            .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-            // Replace * with .* (match any character sequence)
-            .replace(/\*/g, '.*')
-            // Ensure exact match from start to end
-            .replace(/^/, '^')
-            .replace(/$/, '$');
+        const matches = this.endpoints.filter(endpoint =>
+            matchesWildcardPath(searchPattern, endpoint.url)
+        );
 
-        try {
-            const regex = new RegExp(regexPattern, 'i'); // case insensitive
-            const matches = this.endpoints.filter(endpoint =>
-                regex.test(endpoint.url)
-            );
-
-            console.log(`[DEBUG] Wildcard search: pattern="${searchPattern}" -> regex="${regexPattern}"`);
-            console.log(`[DEBUG] Found ${matches.length} matches`);
-            matches.forEach(match => console.log(`[DEBUG] Match: ${match.method} ${match.url}`));
-
-            return this.createQuickPickItems(matches);
-        } catch (error) {
-            console.error('Error in wildcard search:', error);
-            // Fallback to regular search if regex is invalid
-            const fallbackMatches = this.endpoints.filter(endpoint =>
-                endpoint.url.toLowerCase().includes(searchPattern.toLowerCase().replace(/\*/g, ''))
-            );
-            return this.createQuickPickItems(fallbackMatches);
-        }
+        return this.createQuickPickItems(matches);
     }
 
     private async navigateToEndpoint(endpoint: SpringEndpoint): Promise<void> {
