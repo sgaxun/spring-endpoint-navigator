@@ -8,8 +8,8 @@ export interface ParsedSpringEndpoint {
 }
 
 interface MethodMapping {
-    path: string;
-    method: string;
+    paths: string[];
+    methods: string[];
     annotationLine: number;
 }
 
@@ -36,39 +36,45 @@ export function parseSpringControllerEndpoints(content: string): ParsedSpringEnd
             continue;
         }
 
-        endpoints.push({
-            url: combinePaths(controller.basePath, mapping.path),
-            method: mapping.method,
-            controllerClass: controller.className,
-            methodName: method.name,
-            lineNumber: method.lineNumber,
-            methodComment: extractMethodComment(lines, mapping.annotationLine)
-        });
+        for (const basePath of controller.basePaths) {
+            for (const methodPath of mapping.paths) {
+                for (const httpMethod of mapping.methods) {
+                    endpoints.push({
+                        url: combinePaths(basePath, methodPath),
+                        method: httpMethod,
+                        controllerClass: controller.className,
+                        methodName: method.name,
+                        lineNumber: method.lineNumber,
+                        methodComment: extractMethodComment(lines, mapping.annotationLine)
+                    });
+                }
+            }
+        }
     }
 
     return endpoints;
 }
 
-function findController(lines: string[]): { className: string; basePath: string } | null {
-    let pendingController = false;
+function findController(lines: string[]): { className: string; basePaths: string[] } | null {
+    let hasControllerAnnotation = false;
     let className = '';
-    let basePath = '';
+    let basePaths: string[] = [];
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
 
         if (/@(?:RestController|Controller)(?:\s*\(.*\))?/.test(line)) {
-            pendingController = true;
+            hasControllerAnnotation = true;
             continue;
         }
 
-        if (pendingController && line.startsWith('@RequestMapping')) {
-            basePath = extractFirstPath(line);
+        if (line.startsWith('@RequestMapping')) {
+            basePaths = extractPaths(line);
             continue;
         }
 
         const classMatch = line.match(/(?:public\s+)?class\s+(\w+)/);
-        if (pendingController && classMatch) {
+        if (hasControllerAnnotation && classMatch) {
             className = classMatch[1];
             break;
         }
@@ -78,7 +84,7 @@ function findController(lines: string[]): { className: string; basePath: string 
         return null;
     }
 
-    return { className, basePath };
+    return { className, basePaths: basePaths.length > 0 ? basePaths : [''] };
 }
 
 function parseMethodMapping(line: string, annotationLine: number): MethodMapping | null {
@@ -91,43 +97,55 @@ function parseMethodMapping(line: string, annotationLine: number): MethodMapping
 
     const annotation = annotationMatch[1];
     return {
-        path: extractFirstPath(trimmed),
-        method: extractHttpMethod(annotation, trimmed),
+        paths: extractPaths(trimmed),
+        methods: extractHttpMethods(annotation, trimmed),
         annotationLine
     };
 }
 
-function extractFirstPath(annotationLine: string): string {
-    const quotedPathMatch = annotationLine.match(/(?:value|path)?\s*=\s*\{\s*["']([^"']+)["']/)
-        || annotationLine.match(/(?:value|path)\s*=\s*["']([^"']+)["']/)
-        || annotationLine.match(/\(\s*\{\s*["']([^"']+)["']/)
-        || annotationLine.match(/\(\s*["']([^"']+)["']/);
+function extractPaths(annotationLine: string): string[] {
+    const quotedPaths = extractQuotedValues(annotationLine);
+    if (quotedPaths.length > 0) {
+        return quotedPaths;
+    }
 
-    return quotedPathMatch ? quotedPathMatch[1] : '';
+    return [''];
 }
 
-function extractHttpMethod(annotation: string, line: string): string {
+function extractQuotedValues(value: string): string[] {
+    const matches = Array.from(value.matchAll(/["']([^"']+)["']/g));
+    return matches.map(match => match[1]);
+}
+
+function extractHttpMethods(annotation: string, line: string): string[] {
     switch (annotation) {
         case 'GetMapping':
-            return 'GET';
+            return ['GET'];
         case 'PostMapping':
-            return 'POST';
+            return ['POST'];
         case 'PutMapping':
-            return 'PUT';
+            return ['PUT'];
         case 'DeleteMapping':
-            return 'DELETE';
+            return ['DELETE'];
         case 'PatchMapping':
-            return 'PATCH';
+            return ['PATCH'];
         case 'RequestMapping':
             return extractRequestMappingMethod(line);
         default:
-            return 'GET';
+            return ['GET'];
     }
 }
 
-function extractRequestMappingMethod(line: string): string {
-    const methodMatch = line.match(/method\s*=\s*(?:\{\s*)?RequestMethod\.(\w+)/);
-    return methodMatch ? methodMatch[1].toUpperCase() : 'GET';
+function extractRequestMappingMethod(line: string): string[] {
+    const arrayMatch = line.match(/method\s*=\s*\{([^}]+)\}/);
+    if (arrayMatch) {
+        const methods = Array.from(arrayMatch[1].matchAll(/RequestMethod\.(\w+)/g))
+            .map(match => match[1].toUpperCase());
+        return methods.length > 0 ? methods : ['GET'];
+    }
+
+    const methodMatch = line.match(/method\s*=\s*RequestMethod\.(\w+)/);
+    return methodMatch ? [methodMatch[1].toUpperCase()] : ['GET'];
 }
 
 function findMethodDeclaration(lines: string[], annotationIndex: number): { name: string; lineNumber: number } | null {

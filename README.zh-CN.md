@@ -103,6 +103,8 @@ Spring Boot 服务通常会逐渐积累大量 Controller、RequestMapping 和相
 - `@RestController` 和 `@Controller`
 - `@GetMapping`、`@PostMapping`、`@PutMapping`、`@DeleteMapping`、`@PatchMapping`
 - `@RequestMapping`（类级别和方法级别）
+- `value` / `path` 数组，例如 `@RequestMapping({"/api", "/admin"})`
+- `@RequestMapping(method = { ... })` 中的多个 `RequestMethod`
 
 ## 配置
 
