@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+- 支持 class-level 与 method-level `value` / `path` 数组展开，避免多路径 Spring mapping 被漏掉
+- 支持 `@RequestMapping(method = { ... })` 中的多个 `RequestMethod` 展开
+- 支持 class-level `@RequestMapping` 写在 `@RestController` / `@Controller` 前的常见注解顺序
+- 增加对应 parser 回归测试，并更新中英文 README 的支持说明
+
 ## 1.3.0
 - 新增 GitHub Actions CI，覆盖 Node 18 / 20 的编译与测试，并在 Node 20 验证 VSIX 打包
 - 抽离 Spring mapping 解析逻辑并增加端点解析回归测试
