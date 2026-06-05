@@ -103,6 +103,8 @@ The extension recognizes the following Spring annotations:
 - `@RestController` and `@Controller`
 - `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`, `@PatchMapping`
 - `@RequestMapping` (both class and method level)
+- `value` / `path` arrays, such as `@RequestMapping({"/api", "/admin"})`
+- Multiple `RequestMethod` values in `@RequestMapping(method = { ... })`
 
 ## Configuration
 

@@ -46,9 +46,11 @@ runTest('parses value and array path attributes', () => {
         }
     `);
 
-    assert.strictEqual(endpoints.length, 1);
+    assert.strictEqual(endpoints.length, 2);
     assert.strictEqual(endpoints[0].url, '/orders/{id}/items');
     assert.strictEqual(endpoints[0].method, 'POST');
+    assert.strictEqual(endpoints[1].url, '/legacy-orders/{id}/items');
+    assert.strictEqual(endpoints[1].method, 'POST');
 });
 
 runTest('parses RequestMapping method attributes', () => {
@@ -65,6 +67,40 @@ runTest('parses RequestMapping method attributes', () => {
     assert.strictEqual(endpoints.length, 1);
     assert.strictEqual(endpoints[0].url, '/products/{id}');
     assert.strictEqual(endpoints[0].method, 'DELETE');
+});
+
+runTest('expands multiple RequestMapping methods', () => {
+    const endpoints = parseSpringControllerEndpoints(`
+        @RestController
+        @RequestMapping("/sync")
+        public class SyncController {
+            @RequestMapping(value = "/jobs", method = {RequestMethod.GET, RequestMethod.POST})
+            public String syncJobs() {
+                return "ok";
+            }
+        }
+    `);
+
+    assert.strictEqual(endpoints.length, 2);
+    assert.deepStrictEqual(endpoints.map(endpoint => endpoint.method), ['GET', 'POST']);
+    assert.deepStrictEqual(endpoints.map(endpoint => endpoint.url), ['/sync/jobs', '/sync/jobs']);
+});
+
+runTest('accepts class mappings before controller annotations', () => {
+    const endpoints = parseSpringControllerEndpoints(`
+        @RequestMapping("/admin")
+        @RestController
+        public class AdminController {
+            @GetMapping("/health")
+            public String health() {
+                return "ok";
+            }
+        }
+    `);
+
+    assert.strictEqual(endpoints.length, 1);
+    assert.strictEqual(endpoints[0].url, '/admin/health');
+    assert.strictEqual(endpoints[0].method, 'GET');
 });
 
 runTest('combines empty and slashless paths consistently', () => {
