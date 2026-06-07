@@ -59,7 +59,9 @@ Spring Boot services often grow into many controllers, request mappings, and hel
 
 #### Endpoint Search
 - `/api/users` - Exact match for `/api/users` endpoint
+- `GET /api/users` - Filter results to GET endpoints before matching the path
 - `/api/*/list` - Wildcard search, matches `/api/users/list`, `/api/orders/list`, etc.
+- `POST /api/*` - Combine HTTP method filtering with wildcard endpoint search
 - `getUser` - Fuzzy search for methods containing `getUser`
 - `/example/users/*` - All endpoints under `/example/users/`
 
@@ -93,6 +95,7 @@ The extension supports powerful wildcard patterns for advanced endpoint discover
 
 ### Usage Tips
 - Start with `/` for exact path matching
+- Prefix a query with an HTTP method, such as `GET /api/users` or `POST /api/*`, to narrow endpoint results first
 - Use wildcards for flexible pattern matching
 - Combine with fuzzy search for broader results
 
@@ -105,6 +108,7 @@ The extension recognizes the following Spring annotations:
 - `@RequestMapping` (both class and method level)
 - `value` / `path` arrays, such as `@RequestMapping({"/api", "/admin"})`
 - Multiple `RequestMethod` values in `@RequestMapping(method = { ... })`
+- `params` and `headers` mapping conditions, shown in endpoint descriptions to disambiguate same-path mappings
 
 ## Configuration
 

@@ -86,6 +86,27 @@ runTest('expands multiple RequestMapping methods', () => {
     assert.deepStrictEqual(endpoints.map(endpoint => endpoint.url), ['/sync/jobs', '/sync/jobs']);
 });
 
+runTest('parses params and headers mapping conditions', () => {
+    const endpoints = parseSpringControllerEndpoints(`
+        @RestController
+        @RequestMapping("/reports")
+        public class ReportController {
+            @GetMapping(value = "/daily", params = {"active=true", "region"}, headers = "X-Mode=debug")
+            public String dailyReport() {
+                return "ok";
+            }
+        }
+    `);
+
+    assert.strictEqual(endpoints.length, 1);
+    assert.strictEqual(endpoints[0].url, '/reports/daily');
+    assert.deepStrictEqual(endpoints[0].conditions, [
+        'params: active=true',
+        'params: region',
+        'headers: X-Mode=debug'
+    ]);
+});
+
 runTest('accepts class mappings before controller annotations', () => {
     const endpoints = parseSpringControllerEndpoints(`
         @RequestMapping("/admin")

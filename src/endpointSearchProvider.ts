@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import * as fuzzysort from 'fuzzysort';
 import { SpringControllerParser, SpringEndpoint } from './springControllerParser';
 import { EndpointCache } from './endpointCache';
-import { matchesWildcardPath } from './endpointMatcher';
+import { searchEndpoints } from './endpointSearch';
+import { formatEndpointDescription } from './endpointPresentation';
 
 interface EndpointQuickPickItem extends vscode.QuickPickItem {
     endpoint: SpringEndpoint;
@@ -126,16 +126,9 @@ export class EndpointSearchProvider {
 
     private createQuickPickItems(endpoints: SpringEndpoint[]): EndpointQuickPickItem[] {
         return endpoints.map(endpoint => {
-            let description = `${endpoint.controllerClass}.${endpoint.methodName}()`;
-
-            // Add method comment if available
-            if (endpoint.methodComment) {
-                description += ` - ${endpoint.methodComment}`;
-            }
-
             return {
                 label: `${endpoint.method} ${endpoint.url}`,
-                description: description,
+                description: formatEndpointDescription(endpoint),
                 detail: `${endpoint.fileName}:${endpoint.lineNumber}`,
                 endpoint: endpoint
             };
@@ -143,60 +136,7 @@ export class EndpointSearchProvider {
     }
 
     private fuzzySearchEndpoints(searchText: string): EndpointQuickPickItem[] {
-        const normalizedSearch = searchText.startsWith('/') ? searchText : '/' + searchText;
-
-        // Check if search contains wildcards
-        if (normalizedSearch.includes('*')) {
-            return this.wildcardSearchEndpoints(normalizedSearch);
-        }
-
-        // First try exact matches
-        const exactMatches = this.endpoints.filter(endpoint =>
-            endpoint.url.toLowerCase().includes(normalizedSearch.toLowerCase()) ||
-            normalizedSearch.toLowerCase().includes(endpoint.url.toLowerCase())
-        );
-
-        if (exactMatches.length > 0) {
-            return this.createQuickPickItems(exactMatches);
-        }
-
-        // Fallback to fuzzy search
-        const fuzzyResults = fuzzysort.go(normalizedSearch, this.endpoints, {
-            keys: ['url', 'methodName', 'controllerClass', 'methodComment'],
-            threshold: 0.5,
-            scoreFn: (result) => {
-                let score = 0;
-                if (result[0]) score += result[0].score * 3; // URL has highest weight
-                if (result[1]) score += result[1].score * 1.5; // Method name
-                if (result[2]) score += result[2].score * 0.8; // Class name
-                if (result[3]) score += result[3].score * 1; // Method comment
-                return score;
-            }
-        });
-
-        return fuzzyResults.map(result => {
-            let description = `${result.obj.controllerClass}.${result.obj.methodName}()`;
-
-            // Add method comment if available
-            if (result.obj.methodComment) {
-                description += ` - ${result.obj.methodComment}`;
-            }
-
-            return {
-                label: `${result.obj.method} ${result.obj.url}`,
-                description: description,
-                detail: `${result.obj.fileName}:${result.obj.lineNumber}`,
-                endpoint: result.obj
-            };
-        });
-    }
-
-    private wildcardSearchEndpoints(searchPattern: string): EndpointQuickPickItem[] {
-        const matches = this.endpoints.filter(endpoint =>
-            matchesWildcardPath(searchPattern, endpoint.url)
-        );
-
-        return this.createQuickPickItems(matches);
+        return this.createQuickPickItems(searchEndpoints(this.endpoints, searchText));
     }
 
     private async navigateToEndpoint(endpoint: SpringEndpoint): Promise<void> {
