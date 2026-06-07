@@ -59,7 +59,9 @@ Spring Boot 服务通常会逐渐积累大量 Controller、RequestMapping 和相
 
 #### 端点搜索
 - `/api/users` - 精确匹配 `/api/users` 端点
+- `GET /api/users` - 先按 GET 方法筛选，再匹配路径
 - `/api/*/list` - 通配符搜索，匹配 `/api/users/list`、`/api/orders/list` 等
+- `POST /api/*` - 将 HTTP 方法筛选与通配符端点搜索组合使用
 - `getUser` - 模糊搜索包含 `getUser` 的方法
 - `/example/users/*` - `/example/users/` 下的所有端点
 
@@ -93,6 +95,7 @@ Spring Boot 服务通常会逐渐积累大量 Controller、RequestMapping 和相
 
 ### 使用技巧
 - 以 `/` 开始进行精确路径匹配
+- 使用 HTTP 方法作为前缀（例如 `GET /api/users` 或 `POST /api/*`）可以先缩小端点结果范围
 - 使用通配符进行灵活的模式匹配
 - 结合模糊搜索获得更广泛的结果
 
@@ -105,6 +108,7 @@ Spring Boot 服务通常会逐渐积累大量 Controller、RequestMapping 和相
 - `@RequestMapping`（类级别和方法级别）
 - `value` / `path` 数组，例如 `@RequestMapping({"/api", "/admin"})`
 - `@RequestMapping(method = { ... })` 中的多个 `RequestMethod`
+- `params` 和 `headers` 映射条件，并在端点描述中显示，便于区分同路径端点
 
 ## 配置
 

@@ -12,6 +12,7 @@ export interface SpringEndpoint {
     fileName: string;
     filePath: string;
     methodComment: string;
+    conditions: string[];
 }
 
 export class SpringControllerParser {

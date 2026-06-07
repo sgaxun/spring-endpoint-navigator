@@ -5,6 +5,8 @@ import { SpringControllerParser, SpringEndpoint } from './springControllerParser
 import { EndpointCache } from './endpointCache';
 import { FileIndex, FileIndexItem } from './fileIndex';
 import { FileSearchProvider } from './fileSearchProvider';
+import { searchEndpoints } from './endpointSearch';
+import { formatEndpointDescription } from './endpointPresentation';
 
 interface CompositeQuickPickItem extends vscode.QuickPickItem {
     type: 'endpoint' | 'file';
@@ -304,13 +306,9 @@ export class CompositeSearchProvider {
             }));
 
             const endpointItems = this.endpoints.slice(0, 50).map(endpoint => {
-                let description = `${endpoint.controllerClass}.${endpoint.methodName}()`;
-                if (endpoint.methodComment) {
-                    description += ` - ${endpoint.methodComment}`;
-                }
                 return {
                     label: `🌐 ${endpoint.method} ${endpoint.url}`,
-                    description: description,
+                    description: formatEndpointDescription(endpoint),
                     detail: `${endpoint.fileName}:${endpoint.lineNumber}`,
                     type: 'endpoint' as const,
                     endpoint: endpoint,
@@ -334,13 +332,9 @@ export class CompositeSearchProvider {
 
         const createEndpointItems = (): CompositeQuickPickItem[] => {
             return this.endpoints.map(endpoint => {
-                let description = `${endpoint.controllerClass}.${endpoint.methodName}()`;
-                if (endpoint.methodComment) {
-                    description += ` - ${endpoint.methodComment}`;
-                }
                 return {
                     label: `${endpoint.method} ${endpoint.url}`,
-                    description: description,
+                    description: formatEndpointDescription(endpoint),
                     detail: `${endpoint.fileName}:${endpoint.lineNumber}`,
                     type: 'endpoint' as const,
                     endpoint: endpoint,
@@ -573,109 +567,13 @@ export class CompositeSearchProvider {
     }
 
     private endpointSearch(searchText: string): CompositeQuickPickItem[] {
-        const normalizedSearch = searchText.startsWith('/') ? searchText : '/' + searchText;
-
-        // 通配符搜索
-        if (normalizedSearch.includes('*')) {
-            return this.wildcardSearchEndpoints(normalizedSearch);
-        }
-
-        // 精确匹配
-        const exactMatches = this.endpoints.filter(endpoint =>
-            endpoint.url.toLowerCase().includes(normalizedSearch.toLowerCase()) ||
-            normalizedSearch.toLowerCase().includes(endpoint.url.toLowerCase())
-        );
-
-        if (exactMatches.length > 0) {
-            return exactMatches.map(endpoint => {
-                let description = `${endpoint.controllerClass}.${endpoint.methodName}()`;
-                if (endpoint.methodComment) {
-                    description += ` - ${endpoint.methodComment}`;
-                }
-                return {
-                    label: `${endpoint.method} ${endpoint.url}`,
-                    description: description,
-                    detail: `${endpoint.fileName}:${endpoint.lineNumber}`,
-                    type: 'endpoint' as const,
-                    endpoint: endpoint
-                };
-            });
-        }
-
-        // 模糊搜索
-        const fuzzyResults = fuzzysort.go(normalizedSearch, this.endpoints, {
-            keys: ['url', 'methodName', 'controllerClass', 'methodComment'],
-            threshold: 0.5,
-            scoreFn: (result) => {
-                let score = 0;
-                if (result[0]) score += result[0].score * 3;
-                if (result[1]) score += result[1].score * 1.5;
-                if (result[2]) score += result[2].score * 0.8;
-                if (result[3]) score += result[3].score * 1;
-                return score;
-            }
-        });
-
-        return fuzzyResults.map(result => {
-            let description = `${result.obj.controllerClass}.${result.obj.methodName}()`;
-            if (result.obj.methodComment) {
-                description += ` - ${result.obj.methodComment}`;
-            }
-            return {
-                label: `${result.obj.method} ${result.obj.url}`,
-                description: description,
-                detail: `${result.obj.fileName}:${result.obj.lineNumber}`,
-                type: 'endpoint' as const,
-                endpoint: result.obj
-            };
-        });
-    }
-
-    private wildcardSearchEndpoints(searchPattern: string): CompositeQuickPickItem[] {
-        let regexPattern = searchPattern
-            .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-            .replace(/\*/g, '.*')
-            .replace(/^/, '^')
-            .replace(/$/, '$');
-
-        try {
-            const regex = new RegExp(regexPattern, 'i');
-            const matches = this.endpoints.filter(endpoint =>
-                regex.test(endpoint.url)
-            );
-
-            return matches.map(endpoint => {
-                let description = `${endpoint.controllerClass}.${endpoint.methodName}()`;
-                if (endpoint.methodComment) {
-                    description += ` - ${endpoint.methodComment}`;
-                }
-                return {
-                    label: `${endpoint.method} ${endpoint.url}`,
-                    description: description,
-                    detail: `${endpoint.fileName}:${endpoint.lineNumber}`,
-                    type: 'endpoint' as const,
-                    endpoint: endpoint
-                };
-            });
-        } catch (error) {
-            console.error('Error in wildcard search:', error);
-            const fallbackMatches = this.endpoints.filter(endpoint =>
-                endpoint.url.toLowerCase().includes(searchPattern.toLowerCase().replace(/\*/g, ''))
-            );
-            return fallbackMatches.map(endpoint => {
-                let description = `${endpoint.controllerClass}.${endpoint.methodName}()`;
-                if (endpoint.methodComment) {
-                    description += ` - ${endpoint.methodComment}`;
-                }
-                return {
-                    label: `${endpoint.method} ${endpoint.url}`,
-                    description: description,
-                    detail: `${endpoint.fileName}:${endpoint.lineNumber}`,
-                    type: 'endpoint' as const,
-                    endpoint: endpoint
-                };
-            });
-        }
+        return searchEndpoints(this.endpoints, searchText).map(endpoint => ({
+            label: `${endpoint.method} ${endpoint.url}`,
+            description: formatEndpointDescription(endpoint),
+            detail: `${endpoint.fileName}:${endpoint.lineNumber}`,
+            type: 'endpoint' as const,
+            endpoint: endpoint
+        }));
     }
 
     private shouldParseControllerFile(filePath: string): boolean {

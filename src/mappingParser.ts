@@ -5,11 +5,13 @@ export interface ParsedSpringEndpoint {
     methodName: string;
     lineNumber: number;
     methodComment: string;
+    conditions: string[];
 }
 
 interface MethodMapping {
     paths: string[];
     methods: string[];
+    conditions: string[];
     annotationLine: number;
 }
 
@@ -45,7 +47,8 @@ export function parseSpringControllerEndpoints(content: string): ParsedSpringEnd
                         controllerClass: controller.className,
                         methodName: method.name,
                         lineNumber: method.lineNumber,
-                        methodComment: extractMethodComment(lines, mapping.annotationLine)
+                        methodComment: extractMethodComment(lines, mapping.annotationLine),
+                        conditions: mapping.conditions
                     });
                 }
             }
@@ -99,17 +102,23 @@ function parseMethodMapping(line: string, annotationLine: number): MethodMapping
     return {
         paths: extractPaths(trimmed),
         methods: extractHttpMethods(annotation, trimmed),
+        conditions: extractConditions(trimmed),
         annotationLine
     };
 }
 
 function extractPaths(annotationLine: string): string[] {
-    const quotedPaths = extractQuotedValues(annotationLine);
+    const quotedPaths = [
+        ...extractAttributeValues(annotationLine, 'value'),
+        ...extractAttributeValues(annotationLine, 'path')
+    ];
+
     if (quotedPaths.length > 0) {
         return quotedPaths;
     }
 
-    return [''];
+    const positionalPaths = extractPositionalValues(annotationLine);
+    return positionalPaths.length > 0 ? positionalPaths : [''];
 }
 
 function extractQuotedValues(value: string): string[] {
@@ -134,6 +143,88 @@ function extractHttpMethods(annotation: string, line: string): string[] {
         default:
             return ['GET'];
     }
+}
+
+function extractConditions(annotationLine: string): string[] {
+    const conditions: string[] = [];
+
+    for (const attribute of ['params', 'headers']) {
+        const values = extractAttributeValues(annotationLine, attribute);
+        for (const value of values) {
+            conditions.push(`${attribute}: ${value}`);
+        }
+    }
+
+    return conditions;
+}
+
+function extractAttributeValues(annotationLine: string, attribute: string): string[] {
+    const attributeMatch = new RegExp(`${attribute}\\s*=`).exec(annotationLine);
+    if (!attributeMatch) {
+        return [];
+    }
+
+    const valueStart = attributeMatch.index + attributeMatch[0].length;
+    const valueExpression = annotationLine.slice(valueStart).trimStart();
+
+    if (valueExpression.startsWith('{')) {
+        const arrayExpression = readBalancedArrayExpression(valueExpression);
+        return extractQuotedValues(arrayExpression);
+    }
+
+    const quotedValue = readQuotedValue(valueExpression);
+    return quotedValue ? [quotedValue] : [];
+}
+
+function extractPositionalValues(annotationLine: string): string[] {
+    const start = annotationLine.indexOf('(');
+    const end = annotationLine.lastIndexOf(')');
+
+    if (start === -1 || end === -1 || end <= start) {
+        return [];
+    }
+
+    const argumentExpression = annotationLine.slice(start + 1, end);
+    if (argumentExpression.includes('=')) {
+        return [];
+    }
+
+    return extractQuotedValues(argumentExpression);
+}
+
+function readBalancedArrayExpression(valueExpression: string): string {
+    let inQuote: string | null = null;
+
+    for (let i = 1; i < valueExpression.length; i++) {
+        const character = valueExpression[i];
+        const previous = valueExpression[i - 1];
+
+        if ((character === '"' || character === "'") && previous !== '\\') {
+            inQuote = inQuote === character ? null : character;
+            continue;
+        }
+
+        if (character === '}' && !inQuote) {
+            return valueExpression.slice(0, i + 1);
+        }
+    }
+
+    return valueExpression;
+}
+
+function readQuotedValue(valueExpression: string): string | null {
+    const quote = valueExpression[0];
+    if (quote !== '"' && quote !== "'") {
+        return null;
+    }
+
+    for (let i = 1; i < valueExpression.length; i++) {
+        if (valueExpression[i] === quote && valueExpression[i - 1] !== '\\') {
+            return valueExpression.slice(1, i);
+        }
+    }
+
+    return null;
 }
 
 function extractRequestMappingMethod(line: string): string[] {
