@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+- 支持在端点搜索中使用 HTTP 方法前缀，例如 `GET /api/users` 与 `POST /api/*`
+- 解析并展示 Spring mapping 中的 `params` / `headers` 条件，便于区分同路径端点
+- 抽离可测试的端点搜索与展示 helper，减少端点搜索 UI 逻辑重复
+- 增加方法限定搜索、通配符方法搜索和 mapping 条件解析回归测试
+
 ## 1.3.1
 - 支持 class-level 与 method-level `value` / `path` 数组展开，避免多路径 Spring mapping 被漏掉
 - 支持 `@RequestMapping(method = { ... })` 中的多个 `RequestMethod` 展开
