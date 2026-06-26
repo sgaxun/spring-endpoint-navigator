@@ -13,6 +13,7 @@ interface MethodMapping {
     methods: string[];
     conditions: string[];
     annotationLine: number;
+    endLine: number;
 }
 
 export function parseSpringControllerEndpoints(content: string): ParsedSpringEndpoint[] {
@@ -26,13 +27,14 @@ export function parseSpringControllerEndpoints(content: string): ParsedSpringEnd
     const endpoints: ParsedSpringEndpoint[] = [];
 
     for (let i = 0; i < lines.length; i++) {
-        const mapping = parseMethodMapping(lines[i], i);
+        const annotation = collectAnnotation(lines, i);
+        const mapping = annotation ? parseMethodMapping(annotation.text, i, annotation.endLine) : null;
 
         if (!mapping) {
             continue;
         }
 
-        const method = findMethodDeclaration(lines, i);
+        const method = findMethodDeclaration(lines, mapping.endLine);
 
         if (!method) {
             continue;
@@ -72,11 +74,11 @@ function findController(lines: string[]): { className: string; basePaths: string
         }
 
         if (line.startsWith('@RequestMapping')) {
-            basePaths = extractPaths(line);
+            basePaths = extractPaths(collectAnnotation(lines, i)?.text || line);
             continue;
         }
 
-        const classMatch = line.match(/(?:public\s+)?class\s+(\w+)/);
+        const classMatch = line.match(/^(?:(?:public|protected|private|abstract|final|static)\s+)*class\s+(\w+)/);
         if (hasControllerAnnotation && classMatch) {
             className = classMatch[1];
             break;
@@ -90,8 +92,59 @@ function findController(lines: string[]): { className: string; basePaths: string
     return { className, basePaths: basePaths.length > 0 ? basePaths : [''] };
 }
 
-function parseMethodMapping(line: string, annotationLine: number): MethodMapping | null {
-    const trimmed = line.trim();
+function collectAnnotation(lines: string[], startLine: number): { text: string; endLine: number } | null {
+    const firstLine = lines[startLine].trim();
+
+    if (!firstLine.startsWith('@')) {
+        return null;
+    }
+
+    const annotationLines = [firstLine];
+    let balance = countParentheses(firstLine);
+    let endLine = startLine;
+
+    while (balance > 0 && endLine + 1 < lines.length) {
+        endLine++;
+        const nextLine = lines[endLine].trim();
+        annotationLines.push(nextLine);
+        balance += countParentheses(nextLine);
+    }
+
+    return {
+        text: annotationLines.join(' '),
+        endLine
+    };
+}
+
+function countParentheses(value: string): number {
+    let balance = 0;
+    let inQuote: string | null = null;
+
+    for (let i = 0; i < value.length; i++) {
+        const character = value[i];
+        const previous = value[i - 1];
+
+        if ((character === '"' || character === "'") && previous !== '\\') {
+            inQuote = inQuote === character ? null : character;
+            continue;
+        }
+
+        if (inQuote) {
+            continue;
+        }
+
+        if (character === '(') {
+            balance++;
+        } else if (character === ')') {
+            balance--;
+        }
+    }
+
+    return balance;
+}
+
+function parseMethodMapping(annotationText: string, annotationLine: number, endLine: number): MethodMapping | null {
+    const trimmed = annotationText.trim();
     const annotationMatch = trimmed.match(/^@(GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping)\b/);
 
     if (!annotationMatch) {
@@ -103,7 +156,8 @@ function parseMethodMapping(line: string, annotationLine: number): MethodMapping
         paths: extractPaths(trimmed),
         methods: extractHttpMethods(annotation, trimmed),
         conditions: extractConditions(trimmed),
-        annotationLine
+        annotationLine,
+        endLine
     };
 }
 
