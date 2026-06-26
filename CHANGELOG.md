@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3
+- 支持多行 Spring mapping 注解解析，覆盖 `path`、`params` 等属性跨行声明的常见格式
+- 支持带常见 Java 修饰符的 Controller 类声明，例如 `public final class`
+- 增加多行 mapping 与修饰符 Controller 的 parser 回归测试
+- 更新中英文 README 的注解支持说明与路线图
+
 ## 1.3.2
 - 支持在端点搜索中使用 HTTP 方法前缀，例如 `GET /api/users` 与 `POST /api/*`
 - 解析并展示 Spring mapping 中的 `params` / `headers` 条件，便于区分同路径端点
