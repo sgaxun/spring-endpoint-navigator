@@ -106,6 +106,8 @@ The extension recognizes the following Spring annotations:
 - `@RestController` and `@Controller`
 - `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`, `@PatchMapping`
 - `@RequestMapping` (both class and method level)
+- Multi-line mapping annotations, such as `@GetMapping(` with `path` / `params` on following lines
+- Controller classes with common modifiers, such as `public final class` or `public abstract class`
 - `value` / `path` arrays, such as `@RequestMapping({"/api", "/admin"})`
 - Multiple `RequestMethod` values in `@RequestMapping(method = { ... })`
 - `params` and `headers` mapping conditions, shown in endpoint descriptions to disambiguate same-path mappings
@@ -183,9 +185,8 @@ Then press F5 in VS Code to launch a new Extension Development Host window.
 ## Roadmap
 
 - Expand parser coverage for more Spring annotation forms
-- Add regression tests for wildcard and fuzzy endpoint search
 - Improve cache invalidation for multi-module Spring projects
-- Publish VSIX artifacts through a repeatable release workflow
+- Add dedicated regression tests for file search ranking
 - Track Kotlin Spring controller support
 
 ## Maintenance

@@ -107,6 +107,51 @@ runTest('parses params and headers mapping conditions', () => {
     ]);
 });
 
+runTest('parses multi-line mapping annotations', () => {
+    const endpoints = parseSpringControllerEndpoints(`
+        @RestController
+        @RequestMapping(
+            path = {"/reports", "/legacy-reports"}
+        )
+        public class ReportController {
+            @GetMapping(
+                value = "/daily",
+                params = {"active=true"}
+            )
+            public String dailyReport() {
+                return "ok";
+            }
+        }
+    `);
+
+    assert.strictEqual(endpoints.length, 2);
+    assert.deepStrictEqual(endpoints.map(endpoint => endpoint.url), [
+        '/reports/daily',
+        '/legacy-reports/daily'
+    ]);
+    assert.deepStrictEqual(endpoints.map(endpoint => endpoint.conditions), [
+        ['params: active=true'],
+        ['params: active=true']
+    ]);
+});
+
+runTest('accepts final controller classes', () => {
+    const endpoints = parseSpringControllerEndpoints(`
+        @RestController
+        @RequestMapping("/system")
+        public final class SystemController {
+            @GetMapping("/health")
+            public String health() {
+                return "ok";
+            }
+        }
+    `);
+
+    assert.strictEqual(endpoints.length, 1);
+    assert.strictEqual(endpoints[0].controllerClass, 'SystemController');
+    assert.strictEqual(endpoints[0].url, '/system/health');
+});
+
 runTest('accepts class mappings before controller annotations', () => {
     const endpoints = parseSpringControllerEndpoints(`
         @RequestMapping("/admin")

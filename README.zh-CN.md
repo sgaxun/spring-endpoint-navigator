@@ -106,6 +106,8 @@ Spring Boot 服务通常会逐渐积累大量 Controller、RequestMapping 和相
 - `@RestController` 和 `@Controller`
 - `@GetMapping`、`@PostMapping`、`@PutMapping`、`@DeleteMapping`、`@PatchMapping`
 - `@RequestMapping`（类级别和方法级别）
+- 多行 mapping 注解，例如 `@GetMapping(` 后续行继续声明 `path` / `params`
+- 带常见修饰符的 Controller 类，例如 `public final class` 或 `public abstract class`
 - `value` / `path` 数组，例如 `@RequestMapping({"/api", "/admin"})`
 - `@RequestMapping(method = { ... })` 中的多个 `RequestMethod`
 - `params` 和 `headers` 映射条件，并在端点描述中显示，便于区分同路径端点
@@ -212,9 +214,8 @@ npm run watch
 ## 路线图
 
 - 扩展更多 Spring 注解形式的解析覆盖
-- 为通配符和模糊端点搜索增加回归测试
 - 改进多模块 Spring 项目的缓存失效逻辑
-- 通过可重复的 release workflow 发布 VSIX artifact
+- 为文件搜索排序增加专门的回归测试
 - 跟踪 Kotlin Spring Controller 支持
 
 ## 维护说明
